@@ -1,0 +1,426 @@
+.gallery-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 64px;
+}
+
+.gallery-content {
+    width: 80%;
+    max-width: 1200px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px 20px;
+
+    // 温和占位，既防止最后一行只有 1 张图时被无限拉宽，也不会把最后一行压得比上面小太多
+    &::after {
+        content: '';
+        flex-grow: 1.5;
+    }
+}
+
+.gallery-card {
+    position: relative;
+    display: block;
+    flex: 1 1 260px;
+    padding: 10px;
+    box-sizing: border-box;
+    text-decoration: none;
+    transform: rotate(var(--card-tilt, 0deg));
+    transition: transform 0.28s ease;
+
+    &:hover {
+        z-index: 2;
+        transform: rotate(0deg) translateY(-4px) scale(1.02);
+
+        .gallery-card-caption {
+            opacity: 0.6;
+            transform: translateY(0);
+        }
+    }
+}
+
+.gallery-card-caption {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: calc(100% - 2px);
+    text-align: center;
+    font-size: 15px;
+    font-family: 'Noto Serif SC', serif;
+    line-height: 1.5;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gallery-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0px 2px 29.8px 3px var(--shadow-ambient-strong);
+}
+
+.gallery-multi-badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(20, 23, 31, 0.72);
+    color: #fff;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+// ==========================================
+// X 风格双栏详情弹窗
+// ==========================================
+.x-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.26s ease, visibility 0.26s ease;
+
+    &.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+
+        .x-stage img {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .x-modal-sidebar {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+}
+
+.x-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 25, 37, 0.66);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.x-modal-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.x-modal-media {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    user-select: none;
+}
+
+.x-stage {
+    width: 100%;
+    height: 100%;
+    padding: 18px 24px 52px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 4px;
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transform: scale(0.94);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+}
+
+.x-icon-btn {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 20, 25, 0.75);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: rgba(39, 44, 48, 0.95);
+    }
+}
+
+.x-close-btn {
+    top: 16px;
+    left: 16px;
+}
+
+.x-prev-btn {
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.x-next-btn {
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.x-media-footer {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.x-img-counter {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.x-platform-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.88);
+    text-decoration: none;
+    pointer-events: auto;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+        color: #fff;
+        opacity: 1;
+        transform: translateY(-1px);
+    }
+}
+
+.x-platform-icon {
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.x-modal-sidebar {
+    width: 420px;
+    flex-shrink: 0;
+    background: var(--white);
+    border-left: 1px solid var(--bg);
+    overflow-y: auto;
+    padding: 20px;
+    box-sizing: border-box;
+    font-family: "Noto Serif SC", serif;
+    opacity: 0;
+    transform: translateX(32px);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+
+.x-author-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    text-decoration: none;
+
+    &:hover .x-author-nick {
+        color: var(--base);
+    }
+}
+
+.x-author-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--bg);
+}
+
+.x-author-names {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+}
+
+.x-author-nick {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 15px;
+    transition: color 0.2s ease;
+}
+
+.x-author-handle {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.x-art-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: var(--pagetitle);
+}
+
+.x-art-desc {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-line;
+}
+
+.x-art-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    .x-tag {
+        font-size: 13px;
+        color: var(--base);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.x-art-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.x-divider {
+    height: 1px;
+    background: var(--bg);
+    margin: 16px 0;
+}
+
+// 覆写 comment.styl 中写死的 816px/800px 宽度，使 Waline 适配 420px 右侧栏
+#gallery-waline {
+    --waline-avatar-size: 2.25rem;
+
+    .wl-comment,
+    .wl-cards,
+    .wl-meta-head,
+    .wl-power {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box;
+    }
+
+    .wl-comment {
+        flex-direction: column;
+    }
+
+    .wl-login-info {
+        position: static !important;
+        left: auto !important;
+        max-width: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 8px;
+    }
+
+    .wl-panel {
+        margin: 0;
+        padding: 8px 6px;
+        box-shadow: none;
+        border: 1px solid rgba(205, 216, 232, 0.5);
+        border-radius: 12px;
+    }
+
+    .wl-header {
+        display: block;
+        width: 100%;
+        padding: 0 4px;
+        box-sizing: border-box;
+        border-bottom: none;
+    }
+
+    .wl-header-item {
+        width: 100% !important;
+        border-bottom: 1px dashed rgba(205, 216, 232, 0.5);
+    }
+
+    .wl-editor {
+        min-height: 5.5em;
+        width: calc(100% - 1em);
+        margin: 0.5em;
+        border: none;
+        outline: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .gallery-content {
+        width: 92%;
+    }
+
+    .x-modal-shell {
+        flex-direction: column;
+        overflow-y: auto;
+        background: transparent;
+    }
+
+    .x-modal-media {
+        flex: none;
+        height: 58vh;
+    }
+
+    .x-stage {
+        padding: 16px 14px 44px;
+    }
+
+    .x-modal-sidebar {
+        width: 100%;
+        border-left: none;
+        overflow-y: visible;
+        transform: translateY(20px);
+    }
+
+    .x-modal.is-open .x-modal-sidebar {
+        transform: translateY(0);
+    }
+}

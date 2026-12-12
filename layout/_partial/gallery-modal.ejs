@@ -1,0 +1,89 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<%
+    const modalArtworks = (typeof artworks !== 'undefined' && Array.isArray(artworks))
+        ? artworks
+        : get_gallery_artworks();
+%>
+<% if (modalArtworks && modalArtworks.length > 0) { %>
+<!-- X 风格双栏详情弹窗 -->
+<div class="x-modal" id="x-gallery-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="x-modal-backdrop" data-close></div>
+
+    <div class="x-modal-shell">
+        <div class="x-modal-media">
+            <button class="x-icon-btn x-close-btn" type="button" data-close aria-label="关闭">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <button class="x-icon-btn x-nav-btn x-prev-btn" type="button" id="x-prev-img" aria-label="上一张">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div class="x-stage">
+                <img id="x-main-img" class="no-lazy" alt="">
+            </div>
+
+            <button class="x-icon-btn x-nav-btn x-next-btn" type="button" id="x-next-img" aria-label="下一张">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <div class="x-media-footer">
+                <span class="x-img-counter" id="x-img-counter"></span>
+                <a class="x-platform-link" id="x-link-x" target="_blank" rel="noopener noreferrer">
+                    <svg class="x-platform-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>在X上查看</span>
+                </a>
+                <a class="x-platform-link" id="x-link-pixiv" target="_blank" rel="noopener noreferrer">
+                    <svg class="x-platform-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="currentColor" d="M4.935 0A4.924 4.924 0 0 0 0 4.935v14.13A4.924 4.924 0 0 0 4.935 24h14.13A4.924 4.924 0 0 0 24 19.065V4.935A4.924 4.924 0 0 0 19.065 0H4.935zm7.81 4.547c2.181 0 4.058.676 5.399 1.847a6.118 6.118 0 0 1 2.116 4.66c.005 1.854-.88 3.476-2.257 4.563-1.375 1.092-3.225 1.697-5.258 1.697-1.165 0-2.248-.24-3.178-.65v3.524c.385.174.664.265.664.265v.496H6.935v-.496s.279-.09.664-.265V8.698c-.355.299-.68.622-.971.969l-.58-.395c1.102-1.89 3.633-4.725 6.697-4.725zm-.126 1.56c-1.584 0-2.467.893-3.02 1.529v7.235c.868.596 1.889.941 3.02.941 2.86 0 4.782-1.925 4.782-4.828 0-2.905-1.922-4.877-4.782-4.877z"/>
+                    </svg>
+                    <span>在pixiv上查看</span>
+                </a>
+            </div>
+        </div>
+
+        <aside class="x-modal-sidebar">
+            <a class="x-author-row" href="<%- url_for((theme.aboutme && theme.aboutme.path) || '/about/') %>">
+                <img class="x-author-avatar no-lazy" src="<%- url_for(theme.aboutme.avatar) %>" alt="<%= config.nickname || config.author %>">
+                <div class="x-author-names">
+                    <span class="x-author-nick"><%= config.nickname || config.author %></span>
+                    <span class="x-author-handle">@<%= config.author %></span>
+                </div>
+            </a>
+
+            <div class="x-post-body">
+                <h2 class="x-art-title" id="x-art-title"></h2>
+                <p class="x-art-desc" id="x-art-desc"></p>
+                <div class="x-art-tags" id="x-art-tags"></div>
+                <div class="x-art-meta">
+                    <time id="x-art-date"></time>
+                    <span id="x-art-meta"></span>
+                    <span id="x-art-res"></span>
+                </div>
+            </div>
+
+            <div class="x-divider"></div>
+
+            <% if (theme.waline && theme.waline.enable) { %>
+                <div class="x-waline-wrap">
+                    <div id="gallery-waline"></div>
+                </div>
+            <% } %>
+        </aside>
+    </div>
+</div>
+
+<script id="gallery-data" type="application/json">
+    <%- JSON.stringify(modalArtworks).replace(/</g, '\\u003c') %>
+</script>
+<script>
+    window.GALLERY_CONFIG = {
+        walineEnable: <%= Boolean(theme.waline && theme.waline.enable) %>,
+        walineServerURL: <%- JSON.stringify((theme.waline && theme.waline.serverURL) || '') %>,
+        walineModuleURL: <%- JSON.stringify(url_for('js/waline.js')) %>
+    };
+</script>
+<script type="module" src="<%- url_for('js/gallery.js') %>"></script>
+<% } %>

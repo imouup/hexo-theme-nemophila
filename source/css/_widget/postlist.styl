@@ -141,7 +141,45 @@
         border-radius: 5px;
         object-fit: cover;
         margin: 0;
-        } 
+        flex-shrink: 0;
+        }
+
+    // 画作卡片专属：统一左偏相框 + 爱心日期融入 meta 行
+    .post-card--gallery {
+        .post-banner {
+            border-radius: 8px;
+            transform: rotate(-1deg);
+            box-shadow: 0px 6px 24px 2px var(--shadow-ambient-strong);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+            cursor: pointer;
+        }
+
+        &:hover .post-banner {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .post-info {
+            .post-title {
+                margin: 28px 0 18px 0;
+            }
+
+            .post-time {
+                margin: 0;
+
+                .post-time-icon {
+                    width: 14.23px;
+                    height: 14.23px;
+                    -webkit-mask-image: url('/ico/navbar/heart.svg');
+                    mask-image: url('/ico/navbar/heart.svg');
+                }
+
+                h5 {
+                    font-size: 10px;
+                    white-space: nowrap;
+                }
+            }
+        }
+    }
 }
 
 .post-card-link {

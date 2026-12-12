@@ -121,8 +121,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
             const jsonData = await res.json();
             isDataFetched = true;
 
-            rawData = activeList = Array.isArray(jsonData) ? jsonData : jsonData.posts;
-            activeList = rawData;
+            rawData = Array.isArray(jsonData) ? jsonData : jsonData.posts;
+            // Article 翻页只加载普通文章，画作归属下方 Artwork 区块与搜索页
+            activeList = rawData.filter(p => !p.isGallery);
 
 
             // filter
@@ -149,6 +150,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
         posts.forEach(post => {
             const clone = template.content.cloneNode(true);
+            const cardEl = clone.querySelector('.post-card');
+            if (post.isGallery && cardEl) {
+                cardEl.classList.add('post-card--gallery');
+            }
 
             // 封面
             const img = clone.querySelector('.post-banner');
@@ -169,8 +174,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
             }
             
 
-            // 时间
-            clone.querySelector('.post-date-text').textContent = '发布于 ' + formatDate(post.date);
+            // 时间（画作卡片只留日期并放进 meta 行）
+            const timeEl = clone.querySelector('.post-time');
+            const dateTextEl = clone.querySelector('.post-date-text');
+            if (post.isGallery) {
+                dateTextEl.textContent = formatDate(post.date);
+                const metaRow = clone.querySelector('.post-info > .post-view');
+                if (timeEl && metaRow) {
+                    metaRow.insertBefore(timeEl, metaRow.firstChild);
+                }
+            } else {
+                dateTextEl.textContent = '发布于 ' + formatDate(post.date);
+            }
 
             // 标题和链接
             const link = clone.querySelector('.post-card-link');
@@ -188,11 +203,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
             const cats = Array.isArray(post.categories) ? post.categories : [];
 
             if (post.categories && post.categories.length > 0) {
+                if (catWrapper) catWrapper.style.display = 'flex';
                 cats.forEach((cat, index) => {
                     const catName = cat.name || cat;
                     const a = document.createElement('a');
 
-                    a.href = '/categories/' + catName + '/'; 
+                    a.href = (post.isGallery || String(catName).toLowerCase() === 'gallery')
+                        ? '/gallery/'
+                        : '/categories/' + catName + '/';
                     a.textContent = catName;
 
                     catContainer.appendChild(a);

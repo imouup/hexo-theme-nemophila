@@ -27,6 +27,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         console.log('搜索测试：',search('a'));
 
+        // 支持通过 /search/?q=关键词 自动触发搜索
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+        if (initialQuery && searchInput && searchBtn) {
+            searchInput.value = initialQuery;
+            searchBtn.click();
+        }
+
     }
 
     fetchContent();

@@ -1,0 +1,57 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<header class="page-header friends">
+    <!-- <div class="page-header-cover" style="background-image: url('<%# url_for(item.cover) %>');"></div>        -->
+    <%- partial('_partial/nav.ejs',{className: 'theme--noshade'}) %>
+    <h1 class="page-title <%= page.cover ? 'need-shadow' : '' %>"><%= page.title %></h1>
+
+</header>
+
+<%
+    const formatDate = (val) => {
+        if (!val) return '';
+        if (val instanceof Date && !Number.isNaN(val.getTime())) {
+            const p = (n) => String(n).padStart(2, '0');
+            return `${val.getFullYear()}-${p(val.getMonth() + 1)}-${p(val.getDate())}`;
+        }
+        return String(val);
+    };
+
+    const rawList = Array.isArray(page.gallery_list) ? page.gallery_list : [];
+    const artworks = rawList.map((item, idx) => {
+        const imgs = Array.isArray(item.images) && item.images.length
+            ? item.images
+            : (item.image ? [item.image] : []);
+        return {
+            id: String(item.id || ('art-' + (idx + 1))),
+            title: item.title || '',
+            date: formatDate(item.date),
+            description: item.description || '',
+            tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
+            meta: item.meta || '',
+            resolution: item.resolution || '',
+            x: item.x || '',
+            pixiv: item.pixiv || '',
+            images: imgs.map((src) => url_for(src))
+        };
+    }).filter((item) => item.images.length > 0);
+%>
+
+<div class="gallery-container">
+    <div class="gallery-content" id="gallery-grid">
+        <% if (artworks.length > 0) { %>
+            <% artworks.forEach((item) => { %>
+                <a class="gallery-card" href="?art=<%= encodeURIComponent(item.id) %>" data-art-id="<%= item.id %>">
+                    <img class="gallery-img" src="<%- item.images[0] %>" alt="<%= item.title || 'izNyaku' %>">
+                    <% if (item.images.length > 1) { %>
+                        <span class="gallery-multi-badge"><i class="fa-regular fa-images"></i> <%= item.images.length %></span>
+                    <% } %>
+                    <% if (item.title) { %>
+                        <span class="gallery-card-caption"><%= item.title %></span>
+                    <% } %>
+                </a>
+            <% }); %>
+        <% } %>
+    </div>
+</div>
+
+<%- partial('_partial/gallery-modal', { artworks }) %>

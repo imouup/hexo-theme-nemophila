@@ -43,7 +43,7 @@
                 <a class="gallery-card" href="?art=<%= encodeURIComponent(item.id) %>" data-art-id="<%= item.id %>">
                     <img class="gallery-img" src="<%- item.images[0] %>" alt="<%= item.title || 'izNyaku' %>">
                     <% if (item.images.length > 1) { %>
-                        <span class="gallery-multi-badge"><i class="fa-regular fa-images"></i> <%= item.images.length %></span>
+                        <span class="gallery-multi-badge"><%= item.images.length %></span>
                     <% } %>
                     <% if (item.title) { %>
                         <span class="gallery-card-caption"><%= item.title %></span>

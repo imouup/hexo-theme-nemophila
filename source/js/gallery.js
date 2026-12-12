@@ -8,6 +8,7 @@ const BASE_HEIGHT = 340; // 等高木桶流基准高度
 const MIN_RATIO = 0.85;  // 竖图最小视觉权重，防止竖图被缩得太小
 
 const modal = document.getElementById('x-gallery-modal');
+const stageEl = document.getElementById('x-stage');
 const mainImg = document.getElementById('x-main-img');
 const prevBtn = document.getElementById('x-prev-img');
 const nextBtn = document.getElementById('x-next-img');
@@ -24,6 +25,7 @@ const sidebarEl = modal?.querySelector('.x-modal-sidebar');
 
 let currentArt = null;
 let currentImgIndex = 0;
+let mediaLoadToken = 0;
 let walineModPromise = null;
 let modalWalineInstance = null;
 
@@ -92,27 +94,82 @@ async function mountArtWaline(artId) {
   }
 }
 
-// 3. 渲染弹窗左侧图片，并在加载完成后自动读取真实分辨率
-function renderMedia() {
+// 3. 渲染弹窗左侧图片（支持切图滑动缩小渐出/渐入动画 + 加载中灰色占位 + 自动读取分辨率）
+function clearImgAnimClasses() {
+  mainImg.classList.remove(
+    'is-loading-img',
+    'is-leaving-left',
+    'is-leaving-right',
+    'is-entering-left',
+    'is-entering-right'
+  );
+}
+
+function renderMedia(dir = 0) {
   if (!currentArt) return;
   const imgs = currentArt.images;
   const src = imgs[currentImgIndex] || imgs[0];
-
-  // 先用 YAML 已有分辨率占位（若有），大图 onload 后刷新为当前图的真实宽高
-  resEl.textContent = currentArt.resolution ? ` · ${currentArt.resolution}` : '';
-  mainImg.onload = () => {
-    if (mainImg.naturalWidth && mainImg.naturalHeight) {
-      resEl.textContent = ` · ${mainImg.naturalWidth}×${mainImg.naturalHeight}`;
-    }
-  };
-  mainImg.src = src;
-  mainImg.alt = currentArt.title;
+  const token = ++mediaLoadToken;
 
   const isMulti = imgs.length > 1;
   prevBtn.style.display = isMulti && currentImgIndex > 0 ? 'flex' : 'none';
   nextBtn.style.display = isMulti && currentImgIndex < imgs.length - 1 ? 'flex' : 'none';
   counterEl.textContent = isMulti ? `${currentImgIndex + 1} / ${imgs.length}` : '';
   counterEl.style.display = isMulti ? '' : 'none';
+
+  resEl.textContent = (dir === 0 && currentArt.resolution) ? ` · ${currentArt.resolution}` : '';
+
+  const startLoad = () => {
+    if (token !== mediaLoadToken) return;
+
+    // 清空旧图并展示灰色加载占位，绝不残留上一张图
+    clearImgAnimClasses();
+    mainImg.classList.add('is-loading-img');
+    mainImg.removeAttribute('src');
+    stageEl?.classList.add('is-loading');
+
+    const loader = new Image();
+    let handled = false;
+    const onReady = () => {
+      if (handled || token !== mediaLoadToken) return;
+      handled = true;
+
+      if (loader.naturalWidth && loader.naturalHeight) {
+        resEl.textContent = ` · ${loader.naturalWidth}×${loader.naturalHeight}`;
+      }
+
+      mainImg.src = src;
+      mainImg.alt = currentArt.title;
+      stageEl?.classList.remove('is-loading');
+
+      clearImgAnimClasses();
+      if (dir > 0) mainImg.classList.add('is-entering-right');
+      else if (dir < 0) mainImg.classList.add('is-entering-left');
+
+      // 强制回流后移除初始偏移类，触发滑动放大渐入动画
+      void mainImg.offsetWidth;
+      mainImg.classList.remove('is-entering-right', 'is-entering-left');
+    };
+
+    loader.onload = onReady;
+    loader.onerror = () => {
+      if (token !== mediaLoadToken) return;
+      stageEl?.classList.remove('is-loading');
+      clearImgAnimClasses();
+    };
+    loader.src = src;
+    if (loader.complete && loader.naturalWidth) {
+      onReady();
+    }
+  };
+
+  if (dir !== 0) {
+    clearImgAnimClasses();
+    mainImg.classList.add(dir > 0 ? 'is-leaving-left' : 'is-leaving-right');
+    window.setTimeout(startLoad, 160);
+  } else {
+    startLoad();
+  }
 }
 
 function openArtwork(artId, { pushUrl = true } = {}) {
@@ -219,14 +276,14 @@ modal?.querySelector('.x-stage')?.addEventListener('click', (e) => {
 prevBtn?.addEventListener('click', () => {
   if (currentImgIndex > 0) {
     currentImgIndex -= 1;
-    renderMedia();
+    renderMedia(-1);
   }
 });
 
 nextBtn?.addEventListener('click', () => {
   if (currentArt && currentImgIndex < currentArt.images.length - 1) {
     currentImgIndex += 1;
-    renderMedia();
+    renderMedia(1);
   }
 });
 
@@ -236,11 +293,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeArtwork();
   if (e.key === 'ArrowLeft' && currentImgIndex > 0) {
     currentImgIndex -= 1;
-    renderMedia();
+    renderMedia(-1);
   }
   if (e.key === 'ArrowRight' && currentArt && currentImgIndex < currentArt.images.length - 1) {
     currentImgIndex += 1;
-    renderMedia();
+    renderMedia(1);
   }
 });
 

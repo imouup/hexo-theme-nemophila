@@ -70,13 +70,23 @@
 
 .gallery-multi-badge {
     position: absolute;
-    top: 18px;
-    right: 18px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: rgba(20, 23, 31, 0.72);
-    color: #fff;
-    font-size: 12px;
+    top: -8px;
+    right: -8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--text-muted);
+    color: var(--white);
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    padding-bottom: 2px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 8px var(--shadow-ambient);
     pointer-events: none;
 }
 
@@ -141,6 +151,7 @@
 }
 
 .x-stage {
+    position: relative;
     width: 100%;
     height: 100%;
     padding: 18px 24px 52px;
@@ -148,6 +159,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
+
+    .x-stage-placeholder {
+        position: absolute;
+        width: min(520px, 72%);
+        aspect-ratio: 4 / 3;
+        border-radius: 6px;
+        background: rgba(162, 176, 195, 0.28);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
+    }
+
+    &.is-loading .x-stage-placeholder {
+        opacity: 1;
+        animation: xPlaceholderPulse 1.2s ease-in-out infinite;
+    }
 
     img {
         max-width: 100%;
@@ -157,7 +184,46 @@
         box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
         opacity: 0;
         transform: scale(0.94);
-        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+
+        &.is-loading-img {
+            opacity: 0 !important;
+            visibility: hidden;
+            transition: none !important;
+        }
+
+        &.is-leaving-left {
+            opacity: 0 !important;
+            transform: translateX(-36px) scale(0.94) !important;
+            transition: transform 0.16s ease, opacity 0.16s ease !important;
+        }
+
+        &.is-leaving-right {
+            opacity: 0 !important;
+            transform: translateX(36px) scale(0.94) !important;
+            transition: transform 0.16s ease, opacity 0.16s ease !important;
+        }
+
+        &.is-entering-right {
+            opacity: 0 !important;
+            transform: translateX(36px) scale(0.94) !important;
+            transition: none !important;
+        }
+
+        &.is-entering-left {
+            opacity: 0 !important;
+            transform: translateX(-36px) scale(0.94) !important;
+            transition: none !important;
+        }
+    }
+}
+
+@keyframes xPlaceholderPulse {
+    0%, 100% {
+        opacity: 0.45;
+    }
+    50% {
+        opacity: 0.85;
     }
 }
 

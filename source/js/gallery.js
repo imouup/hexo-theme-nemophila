@@ -80,7 +80,7 @@ function loadWaline() {
 
 async function mountArtWaline(artId) {
   if (!cfg.walineEnable || !cfg.walineServerURL) return;
-  const targetPath = `/gallery/${encodeURIComponent(artId)}`;
+  const targetPath = `/gallery/?art=${encodeURIComponent(artId)}`;
   const { init } = await loadWaline();
 
   if (!modalWalineInstance) {
